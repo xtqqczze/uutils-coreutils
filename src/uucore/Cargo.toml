@@ -143,11 +143,11 @@ windows-sys = { workspace = true, optional = true, default-features = false, fea
   "Win32_System_WindowsProgramming",
 ] }
 
-[target.'cfg(not(target_env = "msvc"))'.dependencies]
-openssl = { workspace = true, features = ["vendored"], optional = true }
+[target.'cfg(all(openssl, not(target_env = "msvc")))'.dependencies]
+openssl = { workspace = true, features = ["vendored"] }
 # vendored openssl with MSVC needs complex setup...
-[target.'cfg(target_env = "msvc")'.dependencies]
-openssl = { workspace = true, features = ["aws-lc"], optional = true }
+[target.'cfg(all(openssl, target_env = "msvc"))'.dependencies]
+openssl = { workspace = true, features = ["aws-lc"] }
 
 [target.'cfg(target_os = "openbsd")'.dependencies]
 utmp-classic = { workspace = true, optional = true }
@@ -235,10 +235,6 @@ sum = [
   "zeroed-alloc",
 ]
 systemd_logind = ["utmpx", "libc"]
-# Use OpenSSL (libcrypto) for md5/sha1/sha2-family digests instead of the
-# pure-Rust crates. This dramatically speeds up checksum utilities on CPUs
-# without SHA-NI by using OpenSSL's optimized assembly implementations.
-openssl = ["dep:openssl"]
 update-control = ["parser"]
 utf8 = []
 utmpx = ["time", "time/macros", "libc", "dns-lookup"]

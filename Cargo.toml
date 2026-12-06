@@ -184,6 +184,7 @@ renamed_and_removed_lints = { level = "allow", priority = -1 }
 # https://doc.rust-lang.org/nightly/rustc/check-cfg/cargo-specifics.html
 unexpected_cfgs = { level = "warn", check-cfg = [
   'cfg(fuzzing)',
+  'cfg(openssl)',
   'cfg(pgo_training)',
   'cfg(target_os, values("cygwin"))',
   'cfg(wasi_runner)',
@@ -413,29 +414,6 @@ unix = ["feat_os_unix"]
 windows = ["feat_os_windows"]
 ## project-specific feature shortcodes
 expensive_tests = []
-# Opt-in: use OpenSSL (libcrypto) for md5/sha1/sha2-family digests in the
-# checksum utilities instead of the pure-Rust crates. Provides large speedups
-# on CPUs without SHA-NI.
-#
-# Enable with: `cargo build --release --features openssl`
-#
-# By default OpenSSL is built from source and statically linked (via the
-# `vendored` feature of the `openssl` crate). To link against the system
-# libcrypto/libssl dynamically instead, set `OPENSSL_NO_VENDOR=1` at build time.
-#
-# The `?/openssl` entries propagate the choice into each standalone checksum
-# crate only when that crate is itself enabled, so disabling this feature
-# genuinely turns OpenSSL off everywhere.
-openssl = [
-  "cksum?/openssl",
-  "md5sum?/openssl",
-  "sha1sum?/openssl",
-  "sha224sum?/openssl",
-  "sha256sum?/openssl",
-  "sha384sum?/openssl",
-  "sha512sum?/openssl",
-  "uucore/openssl",
-]
 # "test_risky_names" == enable tests that create problematic file names (would make a network share inaccessible to Windows, breaks SVN on Mac OS, etc.)
 test_risky_names = []
 # * only build `uudoc` when `--feature uudoc` is activated

@@ -128,9 +128,9 @@ cargo build --release --features unix,feat_selinux
 
 To speed up the checksum utilities (`md5sum`, `sha1sum`, `sha224sum`, `sha256sum`,
 `sha384sum`, `sha512sum`, and `cksum`) by using OpenSSL's `libcrypto` instead of
-the pure-Rust digest crates, enable the `openssl` feature:
+the pure-Rust digest crates, set the `openssl` custom cfg:
 ```
-cargo build --release --features openssl
+RUSTFLAGS="--cfg openssl" cargo build --release
 ```
 By default OpenSSL is built from source and statically linked into the
 binary, so no runtime dependency on system libcrypto/libssl is added. To link
