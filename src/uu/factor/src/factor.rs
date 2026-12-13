@@ -8,7 +8,7 @@
 use std::collections::BTreeMap;
 use std::fmt::Display;
 use std::io::BufRead;
-use std::io::{self, IsTerminal, Write};
+use std::io::{self, Write};
 #[cfg(windows)]
 use std::io::{stdin, stdout};
 use std::iter::once;
@@ -18,8 +18,6 @@ use clap::{Arg, ArgAction, Command};
 use memchr::memchr3_iter;
 use num_bigint::BigUint;
 use num_prime::nt_funcs::{factorize64, factorize128, factors};
-#[cfg(not(windows))]
-use rustix::stdio::{stdin, stdout};
 use uucore::display::Quotable;
 use uucore::error::{FromIo, UResult, USimpleError, set_exit_code, strip_errno};
 use uucore::translate;
@@ -180,14 +178,17 @@ pub fn uumain(args: impl uucore::Args) -> UResult<()> {
     // If matches find --exponents flag than variable print_exponents is true and p^e output format will be used.
     let print_exponents = matches.get_flag(options::EXPONENTS);
 
-    let stdout = stdout();
-    let values = matches.get_many::<String>(options::NUMBER);
-    // Show each result while typing, including when output is piped elsewhere.
-    let flush_each = stdout.is_terminal() || (values.is_none() && stdin().is_terminal());
     #[cfg(not(windows))]
-    let stdout = uucore::io::RawWriter(stdout);
+    let stdout = uucore::stdio::stdout_raw();
     #[cfg(windows)]
     let stdout = stdout.lock();
+    #[cfg(not(windows))]
+    let stdin = uucore::stdio::stdin_raw();
+    #[cfg(windows)]
+    let stdin = stdin();
+    let values = matches.get_many::<String>(options::NUMBER);
+    // Show each result while typing, including when output is piped elsewhere.
+    let flush_each = stdout.is_terminal() || (values.is_none() && stdin.is_terminal());
     let mut w = io::BufWriter::with_capacity(4 * 1024, stdout);
     let mut out = Vec::new();
 
@@ -203,9 +204,9 @@ pub fn uumain(args: impl uucore::Args) -> UResult<()> {
         }
     } else {
         #[cfg(not(windows))]
-        let input = io::BufReader::new(uucore::io::RawReader(stdin()));
+        let input = io::BufReader::new(stdin);
         #[cfg(windows)]
-        let input = stdin().lock();
+        let input = stdin.lock();
         for line in input.split(LF) {
             match line {
                 Ok(line) => {
