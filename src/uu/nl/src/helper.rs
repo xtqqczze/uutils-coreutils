@@ -17,12 +17,8 @@ pub fn parse_options(settings: &mut crate::Settings, opts: &clap::ArgMatches) {
         .get_one::<OsString>(options::SECTION_DELIMITER)
         .cloned()
     {
-        let is_single_char = delimiter
-            .to_str()
-            .map_or_else(|| delimiter.len() == 1, |s| s.chars().count() == 1);
-
         // A "single character" implies the second character of the delimiter is ':'.
-        if is_single_char {
+        if delimiter.len() == 1 || delimiter.to_str().is_some_and(|s| s.chars().count() == 1) {
             delimiter.push(":");
         }
 
